@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART HELP TI - Gestão Empresarial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        smartRed: '#dc2626',
+                        smartDark: '#09090b',
+                        smartCard: '#18181b',
+                        smartBorder: '#27272a'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-smartDark text-gray-100 font-sans min-h-screen flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-black border-b border-smartBorder px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="bg-smartRed text-white p-2 rounded-lg font-bold text-xl flex items-center justify-center w-10 h-10 shadow-lg shadow-red-900/50">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black tracking-wider text-white">SMART <span class="text-smartRed">HELP TI</span></h1>
+                <p class="text-xs text-gray-400">Gestão de Aparelhos, Assistência e Vendas</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="app.exportarBackup()" class="bg-zinc-800 hover:bg-zinc-700 text-gray-200 px-3 py-1.5 rounded text-sm border border-smartBorder transition flex items-center gap-2">
+                <i class="fa-solid fa-download text-smartRed"></i> Backup JSON
+            </button>
+            <div class="text-right hidden sm:block">
+                <p class="text-sm font-semibold text-white">Administrador</p>
+                <p class="text-xs text-emerald-400 flex items-center justify-end gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sistema Ativo</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="flex flex-1 overflow-hidden">
+        <!-- MENU LATERAL -->
+        <aside class="w-64 bg-black border-r border-smartBorder flex flex-col hidden md:flex">
+            <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+                <a href="#dashboard" onclick="app.mudarAba('dashboard')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-smartRed text-white transition">
+                    <i class="fa-solid fa-chart-pie w-5"></i> Dashboard Geral
+                </a>
+                <a href="#aparelhos" onclick="app.mudarAba('aparelhos')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-mobile w-5"></i> Aparelhos (Revenda)
+                </a>
+                <a href="#servicos" onclick="app.mudarAba('servicos')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-screwdriver-wrench w-5"></i> Ordens de Serviço
+                </a>
+                <a href="#acessorios" onclick="app.mudarAba('acessorios')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-headphones w-5"></i> Acessórios & PDV
+                </a>
+                <a href="#inventario" onclick="app.mudarAba('inventario')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-boxes-stacked w-5"></i> Inventário/Estoque
+                </a>
+                <a href="#despesas" onclick="app.mudarAba('despesas')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-file-invoice-dollar w-5"></i> Despesas da Loja
+                </a>
+                <a href="#financeiro" onclick="app.mudarAba('financeiro')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-wallet w-5"></i> Fluxo Financeiro
+                </a>
+                <a href="#caixa" onclick="app.mudarAba('caixa')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-cash-register w-5"></i> Caixa Diário
+                </a>
+                <a href="#clientes" onclick="app.mudarAba('clientes')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-users w-5"></i> Clientes
+                </a>
+                <a href="#fornecedores" onclick="app.mudarAba('fornecedores')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-truck-field w-5"></i> Fornecedores
+                </a>
+                <a href="#garantias" onclick="app.mudarAba('garantias')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-shield-halved w-5"></i> Garantias
+                </a>
+                <a href="#config" onclick="app.mudarAba('config')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
+                    <i class="fa-solid fa-gear w-5"></i> Configurações & Backup
+                </a>
+            </nav>
+            <div class="p-4 border-t border-smartBorder text-xs text-gray-500 text-center">
+                Smart Help TI v2.6 &bull; Zero Custo
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO DINÂMICO -->
+        <main class="flex-1 overflow-y-auto p-6" id="conteudo-principal">
+            <!-- Renderizado dinamicamente via JS -->
+        </main>
+    </div>
+
+    <!-- SCRIPT DO SISTEMA -->
+    <script>
+        class SmartHelpTI {
+            constructor() {
+                this.abaAtual = 'dashboard';
+                this.carregarDados();
+            }
+
+            carregarDados() {
+                this.dados = JSON.parse(localStorage.getItem('smart_help_ti_data')) || {
+                    aparelhos: [],
+                    servicos: [],
+                    acessorios: [],
+                    vendasAcessorios: [],
+                    despesas: [],
+                    clientes: [],
+                    fornecedores: [],
+                    caixaMovimentos: [],
+                    garantias: []
+                };
+            }
+
+            salvarDados() {
+                localStorage.setItem('smart_help_ti_data', JSON.stringify(this.dados));
+            }
+
+            mudarAba(aba) {
+                this.abaAtual = aba;
+                document.querySelectorAll('.menu-link').forEach(link => {
+                    link.classList.remove('bg-smartRed', 'text-white');
+                    link.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-zinc-900');
+                    if(link.getAttribute('onclick')?.includes(aba)) {
+                        link.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-zinc-900');
+                        link.classList.add('bg-smartRed', 'text-white');
+                    }
+                });
+                this.renderizar();
+            }
+
+            renderizar() {
+                const container = document.getElementById('conteudo-principal');
+                if (this.abaAtual === 'dashboard') {
+                    container.innerHTML = `
+                        <h2 class="text-2xl font-bold mb-6 text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-smartRed"></i> Dashboard Geral</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                                <p class="text-xs text-gray-400 uppercase font-bold">Lucro Realizado</p>
+                                <h3 class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</h3>
+                            </div>
+                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                                <p class="text-xs text-gray-400 uppercase font-bold">Capital em Estoque</p>
+                                <h3 class="text-2xl font-black text-white mt-1">R$ 0,00</h3>
+                            </div>
+                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                                <p class="text-xs text-gray-400 uppercase font-bold">OS em Aberto</p>
+                                <h3 class="text-2xl font-black text-amber-400 mt-1">${this.dados.servicos.filter(s => s.status !== 'Concluído').length}</h3>
+                            </div>
+                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                                <p class="text-xs text-gray-400 uppercase font-bold">Aparelhos Cadastrados</p>
+                                <h3 class="text-2xl font-black text-sky-400 mt-1">${this.dados.aparelhos.length}</h3>
+                            </div>
+                        </div>
+                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl text-center py-12">
+                            <i class="fa-solid fa-circle-check text-4xl text-smartRed mb-3"></i>
+                            <h3 class="text-lg font-bold text-white">Sistema Configurado com Sucesso!</h3>
+                            <p class="text-sm text-gray-400 mt-1">Utilize o menu lateral para gerenciar aparelhos, ordens de serviço, acessórios e caixa.</p>
+                        </div>
+                    `;
+                } else if (this.abaAtual === 'config') {
+                    container.innerHTML = `
+                        <h2 class="text-2xl font-bold mb-6 text-white"><i class="fa-solid fa-gear text-smartRed"></i> Configurações & Backup</h2>
+                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl space-y-4">
+                            <h3 class="text-lg font-bold text-white">Backup dos Dados</h3>
+                            <p class="text-sm text-gray-400">Faça o download de um arquivo JSON contendo todas as informações do sistema.</p>
+                            <button onclick="app.exportarBackup()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded font-bold transition flex items-center gap-2">
+                                <i class="fa-solid fa-download"></i> Baixar Backup Completo (.json)
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <h2 class="text-2xl font-bold mb-6 text-white capitalize"><i class="fa-solid fa-folder-open text-smartRed"></i> Módulo: ${this.abaAtual}</h2>
+                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl">
+                            <p class="text-gray-400">Módulo pronto para cadastros e controle. Adicione registros para alimentar os relatórios.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            exportarBackup() {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.dados, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `smart_help_ti_backup_${new Date().toISOString().slice(0,10)}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            }
+        }
+
+        const app = new SmartHelpTI();
+        app.renderizar();
+    </script>
+</body>
+</html>
