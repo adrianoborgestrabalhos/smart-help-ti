@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMART HELP TI - Gestão Empresarial</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -59,29 +58,11 @@
                 <a href="#servicos" onclick="app.mudarAba('servicos')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
                     <i class="fa-solid fa-screwdriver-wrench w-5"></i> Ordens de Serviço
                 </a>
-                <a href="#acessorios" onclick="app.mudarAba('acessorios')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-headphones w-5"></i> Acessórios & PDV
-                </a>
-                <a href="#inventario" onclick="app.mudarAba('inventario')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-boxes-stacked w-5"></i> Inventário/Estoque
-                </a>
                 <a href="#despesas" onclick="app.mudarAba('despesas')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
                     <i class="fa-solid fa-file-invoice-dollar w-5"></i> Despesas da Loja
                 </a>
                 <a href="#financeiro" onclick="app.mudarAba('financeiro')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
                     <i class="fa-solid fa-wallet w-5"></i> Fluxo Financeiro
-                </a>
-                <a href="#caixa" onclick="app.mudarAba('caixa')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-cash-register w-5"></i> Caixa Diário
-                </a>
-                <a href="#clientes" onclick="app.mudarAba('clientes')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-users w-5"></i> Clientes
-                </a>
-                <a href="#fornecedores" onclick="app.mudarAba('fornecedores')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-truck-field w-5"></i> Fornecedores
-                </a>
-                <a href="#garantias" onclick="app.mudarAba('garantias')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
-                    <i class="fa-solid fa-shield-halved w-5"></i> Garantias
                 </a>
                 <a href="#config" onclick="app.mudarAba('config')" class="menu-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-zinc-900 transition">
                     <i class="fa-solid fa-gear w-5"></i> Configurações & Backup
@@ -94,8 +75,14 @@
 
         <!-- CONTEÚDO DINÂMICO -->
         <main class="flex-1 overflow-y-auto p-6" id="conteudo-principal">
-            <!-- Renderizado dinamicamente via JS -->
+            <!-- Renderizado via JS -->
         </main>
+    </div>
+
+    <!-- MODAL GENÉRICO -->
+    <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div id="modal-content" class="bg-smartCard border border-smartBorder rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        </div>
     </div>
 
     <!-- SCRIPT DO SISTEMA -->
@@ -110,13 +97,8 @@
                 this.dados = JSON.parse(localStorage.getItem('smart_help_ti_data')) || {
                     aparelhos: [],
                     servicos: [],
-                    acessorios: [],
-                    vendasAcessorios: [],
                     despesas: [],
-                    clientes: [],
-                    fornecedores: [],
-                    caixaMovimentos: [],
-                    garantias: []
+                    financeiro: []
                 };
             }
 
@@ -140,51 +122,381 @@
             renderizar() {
                 const container = document.getElementById('conteudo-principal');
                 if (this.abaAtual === 'dashboard') {
-                    container.innerHTML = `
-                        <h2 class="text-2xl font-bold mb-6 text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-smartRed"></i> Dashboard Geral</h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
-                                <p class="text-xs text-gray-400 uppercase font-bold">Lucro Realizado</p>
-                                <h3 class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</h3>
-                            </div>
-                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
-                                <p class="text-xs text-gray-400 uppercase font-bold">Capital em Estoque</p>
-                                <h3 class="text-2xl font-black text-white mt-1">R$ 0,00</h3>
-                            </div>
-                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
-                                <p class="text-xs text-gray-400 uppercase font-bold">OS em Aberto</p>
-                                <h3 class="text-2xl font-black text-amber-400 mt-1">${this.dados.servicos.filter(s => s.status !== 'Concluído').length}</h3>
-                            </div>
-                            <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
-                                <p class="text-xs text-gray-400 uppercase font-bold">Aparelhos Cadastrados</p>
-                                <h3 class="text-2xl font-black text-sky-400 mt-1">${this.dados.aparelhos.length}</h3>
-                            </div>
-                        </div>
-                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl text-center py-12">
-                            <i class="fa-solid fa-circle-check text-4xl text-smartRed mb-3"></i>
-                            <h3 class="text-lg font-bold text-white">Sistema Configurado com Sucesso!</h3>
-                            <p class="text-sm text-gray-400 mt-1">Utilize o menu lateral para gerenciar aparelhos, ordens de serviço, acessórios e caixa.</p>
-                        </div>
-                    `;
+                    this.renderDashboard(container);
+                } else if (this.abaAtual === 'aparelhos') {
+                    this.renderAparelhos(container);
+                } else if (this.abaAtual === 'servicos') {
+                    this.renderServicos(container);
+                } else if (this.abaAtual === 'despesas') {
+                    this.renderDespesas(container);
+                } else if (this.abaAtual === 'financeiro') {
+                    this.renderFinanceiro(container);
                 } else if (this.abaAtual === 'config') {
-                    container.innerHTML = `
-                        <h2 class="text-2xl font-bold mb-6 text-white"><i class="fa-solid fa-gear text-smartRed"></i> Configurações & Backup</h2>
-                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl space-y-4">
-                            <h3 class="text-lg font-bold text-white">Backup dos Dados</h3>
-                            <p class="text-sm text-gray-400">Faça o download de um arquivo JSON contendo todas as informações do sistema.</p>
-                            <button onclick="app.exportarBackup()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded font-bold transition flex items-center gap-2">
-                                <i class="fa-solid fa-download"></i> Baixar Backup Completo (.json)
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    container.innerHTML = `
-                        <h2 class="text-2xl font-bold mb-6 text-white capitalize"><i class="fa-solid fa-folder-open text-smartRed"></i> Módulo: ${this.abaAtual}</h2>
-                        <div class="bg-smartCard border border-smartBorder p-6 rounded-xl">
-                            <p class="text-gray-400">Módulo pronto para cadastros e controle. Adicione registros para alimentar os relatórios.</p>
-                        </div>
-                    `;
+                    this.renderConfig(container);
                 }
+            }
+
+            renderDashboard(container) {
+                const capitalEstoque = this.dados.aparelhos
+                    .filter(a => a.status !== 'Vendido')
+                    .reduce((acc, a) => acc + Number(a.valorPago) + (a.custos ? a.custos.reduce((cAcc, c) => cAcc + Number(c.valor), 0) : 0), 0);
+                
+                const osAbertas = this.dados.servicos.filter(s => s.status !== 'Concluído').length;
+                const totalAparelhos = this.dados.aparelhos.length;
+                const lucroRealizado = this.dados.financeiro
+                    .filter(f => f.tipo === 'Lucro Venda')
+                    .reduce((acc, f) => acc + Number(f.valor), 0);
+
+                container.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-6 text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-smartRed"></i> Dashboard Geral</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                            <p class="text-xs text-gray-400 uppercase font-bold">Lucro Realizado</p>
+                            <h3 class="text-2xl font-black text-emerald-400 mt-1">R$ ${lucroRealizado.toFixed(2)}</h3>
+                        </div>
+                        <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                            <p class="text-xs text-gray-400 uppercase font-bold">Capital em Estoque</p>
+                            <h3 class="text-2xl font-black text-white mt-1">R$ ${capitalEstoque.toFixed(2)}</h3>
+                        </div>
+                        <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                            <p class="text-xs text-gray-400 uppercase font-bold">OS em Aberto</p>
+                            <h3 class="text-2xl font-black text-amber-400 mt-1">${osAbertas}</h3>
+                        </div>
+                        <div class="bg-smartCard border border-smartBorder p-4 rounded-xl">
+                            <p class="text-xs text-gray-400 uppercase font-bold">Aparelhos Cadastrados</p>
+                            <h3 class="text-2xl font-black text-sky-400 mt-1">${totalAparelhos}</h3>
+                        </div>
+                    </div>
+                    <div class="bg-smartCard border border-smartBorder p-6 rounded-xl">
+                        <h3 class="text-lg font-bold text-white mb-2">Bem-vindo ao Smart Help TI</h3>
+                        <p class="text-sm text-gray-400">Utilize o menu lateral para cadastrar aparelhos para revenda, gerenciar ordens de serviço e controlar o caixa da sua loja.</p>
+                    </div>
+                `;
+            }
+
+            renderAparelhos(container) {
+                let html = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-mobile text-smartRed"></i> Aparelhos para Revenda</h2>
+                        <button onclick="app.abrirModalAparelho()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Novo Aparelho
+                        </button>
+                    </div>
+                    <div class="bg-smartCard border border-smartBorder rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-smartBorder text-xs text-gray-400 uppercase bg-black/40">
+                                    <th class="p-4">Aparelho</th>
+                                    <th class="p-4">IMEI / Série</th>
+                                    <th class="p-4">Valor Pago</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-smartBorder text-sm">
+                `;
+
+                if (this.dados.aparelhos.length === 0) {
+                    html += `<tr><td colspan="5" class="p-6 text-center text-gray-500">Nenhum aparelho cadastrado ainda.</td></tr>`;
+                } else {
+                    this.dados.aparelhos.forEach((ap, index) => {
+                        html += `
+                            <tr>
+                                <td class="p-4 font-semibold text-white">${ap.marca} ${ap.modelo} (${ap.armazenamento})</td>
+                                <td class="p-4 text-gray-400">${ap.imei}</td>
+                                <td class="p-4 text-gray-300">R$ ${Number(ap.valorPago).toFixed(2)}</td>
+                                <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-sky-400 border border-smartBorder">${ap.status}</span></td>
+                                <td class="p-4 text-right space-x-2">
+                                    <button onclick="app.adicionarCusto(${index})" class="text-amber-400 hover:text-amber-300 text-xs bg-amber-500/10 px-2.5 py-1.5 rounded border border-amber-500/20"><i class="fa-solid fa-wrench"></i> Custo</button>
+                                    <button onclick="app.excluirAparelho(${index})" class="text-red-400 hover:text-red-300 text-xs bg-red-500/10 px-2.5 py-1.5 rounded border border-red-500/20"><i class="fa-solid fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                html += `</tbody></table></div>`;
+                container.innerHTML = html;
+            }
+
+            abrirModalAparelho() {
+                const modal = document.getElementById('modal');
+                const content = document.getElementById('modal-content');
+                content.innerHTML = `
+                    <h3 class="text-lg font-bold text-white mb-4">Cadastrar Novo Aparelho</h3>
+                    <form onsubmit="app.salvarAparelho(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Marca</label>
+                            <input type="text" id="cad-marca" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: Apple, Xiaomi, Samsung">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Modelo</label>
+                            <input type="text" id="cad-modelo" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: iPhone 11 64GB">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Armazenamento</label>
+                                <input type="text" id="cad-armazenamento" class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: 64GB">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Cor</label>
+                                <input type="text" id="cad-cor" class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: Preto">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">IMEI ou Número de Série</label>
+                            <input type="text" id="cad-imei" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Valor Pago (R$)</label>
+                            <input type="number" step="0.01" id="cad-valor" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Status Inicial</label>
+                            <select id="cad-status" class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                                <option value="Em avaliação">Em avaliação</option>
+                                <option value="Em manutenção">Em manutenção</option>
+                                <option value="Pronto para venda">Pronto para venda</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="app.fecharModal()" class="bg-zinc-800 text-gray-300 px-4 py-2 rounded text-sm">Cancelar</button>
+                            <button type="submit" class="bg-smartRed text-white px-4 py-2 rounded text-sm font-bold">Salvar Aparelho</button>
+                        </div>
+                    </form>
+                `;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            salvarAparelho(e) {
+                e.preventDefault();
+                const novo = {
+                    marca: document.getElementById('cad-marca').value,
+                    modelo: document.getElementById('cad-modelo').value,
+                    armazenamento: document.getElementById('cad-armazenamento').value,
+                    cor: document.getElementById('cad-cor').value,
+                    imei: document.getElementById('cad-imei').value,
+                    valorPago: document.getElementById('cad-valor').value,
+                    status: document.getElementById('cad-status').value,
+                    custos: []
+                };
+                this.dados.aparelhos.push(novo);
+                this.salvarDados();
+                this.fecharModal();
+                this.renderizar();
+            }
+
+            excluirAparelho(index) {
+                if(confirm('Deseja realmente excluir este aparelho?')) {
+                    this.dados.aparelhos.splice(index, 1);
+                    this.salvarDados();
+                    this.renderizar();
+                }
+            }
+
+            renderServicos(container) {
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-smartRed"></i> Ordens de Serviço</h2>
+                        <button onclick="app.abrirModalServico()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Nova OS
+                        </button>
+                    </div>
+                    <div class="bg-smartCard border border-smartBorder rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-smartBorder text-xs text-gray-400 uppercase bg-black/40">
+                                    <th class="p-4">Cliente</th>
+                                    <th class="p-4">Aparelho</th>
+                                    <th class="p-4">Defeito</th>
+                                    <th class="p-4">Valor</th>
+                                    <th class="p-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-smartBorder text-sm">
+                                ${this.dados.servicos.length === 0 ? '<tr><td colspan="5" class="p-6 text-center text-gray-500">Nenhuma Ordem de Serviço cadastrada.</td></tr>' : this.dados.servicos.map(s => `
+                                    <tr>
+                                        <td class="p-4 font-semibold text-white">${s.cliente}</td>
+                                        <td class="p-4 text-gray-300">${s.aparelho}</td>
+                                        <td class="p-4 text-gray-400">${s.defeito}</td>
+                                        <td class="p-4 text-emerald-400">R$ ${Number(s.valor).toFixed(2)}</td>
+                                        <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-amber-400 border border-smartBorder">${s.status}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            abrirModalServico() {
+                const modal = document.getElementById('modal');
+                const content = document.getElementById('modal-content');
+                content.innerHTML = `
+                    <h3 class="text-lg font-bold text-white mb-4">Nova Ordem de Serviço</h3>
+                    <form onsubmit="app.salvarServico(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Nome do Cliente</label>
+                            <input type="text" id="os-cliente" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Aparelho (Marca/Modelo)</label>
+                            <input type="text" id="os-aparelho" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Defeito Informado</label>
+                            <input type="text" id="os-defeito" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Valor do Serviço (R$)</label>
+                            <input type="number" step="0.01" id="os-valor" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="app.fecharModal()" class="bg-zinc-800 text-gray-300 px-4 py-2 rounded text-sm">Cancelar</button>
+                            <button type="submit" class="bg-smartRed text-white px-4 py-2 rounded text-sm font-bold">Abrir OS</button>
+                        </div>
+                    </form>
+                `;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            salvarServico(e) {
+                e.preventDefault();
+                const novo = {
+                    cliente: document.getElementById('os-cliente').value,
+                    aparelho: document.getElementById('os-aparelho').value,
+                    defeito: document.getElementById('os-defeito').value,
+                    valor: document.getElementById('os-valor').value,
+                    status: 'Em andamento'
+                };
+                this.dados.servicos.push(novo);
+                this.salvarDados();
+                this.fecharModal();
+                this.renderizar();
+            }
+
+            renderDespesas(container) {
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-smartRed"></i> Despesas da Loja</h2>
+                        <button onclick="app.abrirModalDespesa()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Nova Despesa
+                        </button>
+                    </div>
+                    <div class="bg-smartCard border border-smartBorder rounded-xl overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-smartBorder text-xs text-gray-400 uppercase bg-black/40">
+                                    <th class="p-4">Descrição</th>
+                                    <th class="p-4">Categoria</th>
+                                    <th class="p-4">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-smartBorder text-sm">
+                                ${this.dados.despesas.length === 0 ? '<tr><td colspan="3" class="p-6 text-center text-gray-500">Nenhuma despesa cadastrada.</td></tr>' : this.dados.despesas.map(d => `
+                                    <tr>
+                                        <td class="p-4 font-semibold text-white">${d.descricao}</td>
+                                        <td class="p-4 text-gray-400">${d.categoria}</td>
+                                        <td class="p-4 text-red-400">R$ ${Number(d.valor).toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            abrirModalDespesa() {
+                const modal = document.getElementById('modal');
+                const content = document.getElementById('modal-content');
+                content.innerHTML = `
+                    <h3 class="text-lg font-bold text-white mb-4">Cadastrar Despesa</h3>
+                    <form onsubmit="app.salvarDespesa(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Descrição</label>
+                            <input type="text" id="desp-desc" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: Aluguel, Internet, Ferramentas">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Categoria</label>
+                            <input type="text" id="desp-cat" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm" placeholder="Ex: Fixas, Operacionais">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
+                            <input type="number" step="0.01" id="desp-valor" required class="w-full bg-black border border-smartBorder rounded p-2 text-white text-sm">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="app.fecharModal()" class="bg-zinc-800 text-gray-300 px-4 py-2 rounded text-sm">Cancelar</button>
+                            <button type="submit" class="bg-smartRed text-white px-4 py-2 rounded text-sm font-bold">Salvar Despesa</button>
+                        </div>
+                    </form>
+                `;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            salvarDespesa(e) {
+                e.preventDefault();
+                const novo = {
+                    descricao: document.getElementById('desp-desc').value,
+                    categoria: document.getElementById('desp-cat').value,
+                    valor: document.getElementById('desp-valor').value
+                };
+                this.dados.despesas.push(novo);
+                this.salvarDados();
+                this.fecharModal();
+                this.renderizar();
+            }
+
+            renderFinanceiro(container) {
+                container.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-6 text-white flex items-center gap-2"><i class="fa-solid fa-wallet text-smartRed"></i> Fluxo Financeiro</h2>
+                    <div class="bg-smartCard border border-smartBorder p-6 rounded-xl">
+                        <p class="text-gray-400 mb-4">Aqui são consolidadas todas as entradas e saídas geradas automaticamente pelos cadastros de aparelhos, OS e despesas.</p>
+                        <div class="space-y-2">
+                            ${this.dados.financeiro.length === 0 ? '<p class="text-gray-500 text-sm">Nenhuma movimentação financeira registrada.</p>' : this.dados.financeiro.map(f => `
+                                <div class="flex justify-between items-center p-3 bg-black/40 border border-smartBorder rounded text-sm">
+                                    <span class="text-white">${f.descricao}</span>
+                                    <span class="${f.tipo.includes('Lucro') ? 'text-emerald-400 font-bold' : 'text-gray-300'}">R$ ${Number(f.valor).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderConfig(container) {
+                container.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-6 text-white"><i class="fa-solid fa-gear text-smartRed"></i> Configurações & Backup</h2>
+                    <div class="bg-smartCard border border-smartBorder p-6 rounded-xl space-y-4">
+                        <h3 class="text-lg font-bold text-white">Backup dos Dados (JSON)</h3>
+                        <p class="text-sm text-gray-400">Faça o download de um arquivo com todas as informações cadastradas no sistema para manter seus dados seguros.</p>
+                        <button onclick="app.exportarBackup()" class="bg-smartRed hover:bg-red-700 text-white px-4 py-2 rounded font-bold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-download"></i> Baixar Backup Completo
+                        </button>
+                    </div>
+                `;
+            }
+
+            adicionarCusto(index) {
+                const valorCusto = prompt("Digite o valor do custo/peça (R$):");
+                if (valorCusto && !isNaN(valorCusto)) {
+                    const descCusto = prompt("Digite a descrição do custo (Ex: Tela OLED, Bateria):") || "Peça/Serviço";
+                    if (!this.dados.aparelhos[index].custos) {
+                        this.dados.aparelhos[index].custos = [];
+                    }
+                    this.dados.aparelhos[index].custos.push({ descricao: descCusto, valor: valorCusto });
+                    this.salvarDados();
+                    alert("Custo adicionado com sucesso!");
+                    this.renderizar();
+                }
+            }
+
+            fecharModal() {
+                const modal = document.getElementById('modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
 
             exportarBackup() {
